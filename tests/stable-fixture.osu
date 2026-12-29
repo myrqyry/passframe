@@ -1,0 +1,33 @@
+osu file format v14
+
+[General]
+AudioFilename: tone.mp3
+PreviewTime: 1000
+Mode: 0
+SampleSet: Normal
+
+[Metadata]
+Title: AppBridge test tone
+Artist: AppBridge
+Creator: AppBridge
+Version: Fixture
+BeatmapID: 0
+BeatmapSetID: -1
+
+[Difficulty]
+HPDrainRate:5
+CircleSize:4
+OverallDifficulty:5
+ApproachRate:5
+SliderMultiplier:1.4
+SliderTickRate:1
+
+[TimingPoints]
+0,500,4,2,1,60,1,0
+
+[HitObjects]
+256,192,1000,1,0,0:0:0:0:
+128,192,1500,1,0,0:0:0:0:
+384,192,2000,1,0,0:0:0:0:
+256,192,3000,1,0,0:0:0:0:
+256,192,80000,1,0,0:0:0:0:

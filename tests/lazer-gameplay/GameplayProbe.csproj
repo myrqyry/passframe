@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>AppBridge.GameplayProbe</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Reference Include="osu.Game"><HintPath>$(GameBin)/osu.Game.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="osu.Framework"><HintPath>$(GameBin)/osu.Framework.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Realm"><HintPath>$(GameBin)/Realm.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="osuTK"><HintPath>$(GameBin)/osuTK.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

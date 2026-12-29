@@ -1,0 +1,72 @@
+--- a/src/pipewire-audio.h
++++ b/src/pipewire-audio.h
+@@ -44,0 +45,5 @@
++struct ab_clock_row {
++    uint64_t observed, queued, graph_ns, position, duration, used;
++    uint32_t frames, rate, clock_id, flags, selected;
++    int32_t chunk_flags;
++};
+@@ -49,0 +55,4 @@
++    bool ab_queue_clock;
++    struct ab_clock_row *ab_rows;
++    size_t ab_count, ab_overflow;
++    uint64_t ab_selected, ab_fallback, ab_no_buffer;
+--- a/src/pipewire-audio.c
++++ b/src/pipewire-audio.c
+@@ -21,0 +22,2 @@
++#include "appbridge-queue-clock.h"
++#include <stdlib.h>
+@@ -182,0 +185 @@
++		++s->ab_no_buffer;
+@@ -204 +207 @@
+-	if (s->info.sample_rate && s->pos->clock.rate_diff) {
++	if (s->pos && s->pos->clock.rate_diff > 0 && s->pos->clock.duration && s->info.sample_rate) {
+@@ -216,0 +220,27 @@
++    // PipeWire 1.0.5 stamps each dequeued capture buffer with its queue cycle.
++    // Retain legacy behavior when disabled or metadata is unsuitable.
++    struct ab_queue_result candidate = ab_queue_stamp(now, b->time, out.frames, s->info.sample_rate);
++    bool selected = s->ab_queue_clock && candidate.valid;
++    if (selected) {
++        out.timestamp = candidate.timestamp;
++        ++s->ab_selected;
++    } else {
++        ++s->ab_fallback;
++    }
++    if (s->ab_rows) {
++        if (s->ab_count < 100000) {
++            struct ab_clock_row *r = &s->ab_rows[s->ab_count++];
++            *r = (struct ab_clock_row){
++                .observed=now, .queued=b->time, .used=out.timestamp,
++                .frames=out.frames, .rate=s->info.sample_rate,
++                .chunk_flags=buf->datas[0].chunk->flags, .selected=selected,
++            };
++            if (s->pos) {
++                r->graph_ns=s->pos->clock.nsec;
++                r->position=s->pos->clock.position;
++                r->duration=s->pos->clock.duration;
++                r->clock_id=s->pos->clock.id;
++                r->flags=s->pos->clock.flags;
++            }
++        } else ++s->ab_overflow;
++    }
+@@ -392,0 +423,5 @@
++    const char *mode=getenv("APPBRIDGE_PW_QUEUE_CLOCK");
++    pw->audio.ab_queue_clock=mode && !strcmp(mode,"1");
++    if (getenv("APPBRIDGE_PW_CLOCK_TRACE")) {
++        pw->audio.ab_rows=calloc(100000,sizeof(*pw->audio.ab_rows));
++    }
+@@ -407,0 +443,14 @@
++    if (pw->audio.ab_rows) {
++        for (size_t i=0;i<pw->audio.ab_count;++i) {
++            struct ab_clock_row *r=&pw->audio.ab_rows[i];
++            blog(LOG_INFO,"AB_PW_CLOCK %llu %llu %llu %llu %llu %llu %u %u %u %u %d %u",
++                (unsigned long long)r->observed,(unsigned long long)r->queued,
++                (unsigned long long)r->graph_ns,(unsigned long long)r->position,
++                (unsigned long long)r->duration,(unsigned long long)r->used,
++                r->frames,r->rate,r->clock_id,r->flags,r->chunk_flags,r->selected);
++        }
++        blog(LOG_INFO,"AB_PW_SUMMARY %zu %zu %llu %llu %llu",pw->audio.ab_count,pw->audio.ab_overflow,
++             (unsigned long long)pw->audio.ab_selected,(unsigned long long)pw->audio.ab_fallback,
++             (unsigned long long)pw->audio.ab_no_buffer);
++        free(pw->audio.ab_rows);pw->audio.ab_rows=NULL;
++    }

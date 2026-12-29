@@ -1,0 +1,67 @@
+--- a/src/pipewire-audio.h
++++ b/src/pipewire-audio.h
+@@ -25,0 +26 @@
++#include "appbridge-gap-recovery.h"
+@@ -55 +56,4 @@
+-    bool ab_queue_clock;
++    bool ab_queue_clock, ab_preserve_gaps, ab_inject_loss;
++    struct ab_gap_state ab_gap;
++    uint64_t ab_seen, ab_injected, ab_injected_frames;
++    uint64_t ab_gap_events, ab_gap_frames, ab_gap_resets, ab_duplicate_empty;
+--- a/src/pipewire-audio.c
++++ b/src/pipewire-audio.c
+@@ -223,0 +224,8 @@
++    // Explicit isolated challenge: omit one eligible native buffer every
++    // 96 callbacks. This is not a game change or a real xrun simulation.
++    if (s->ab_inject_loss && selected && out.frames==128 &&
++        s->info.sample_rate==48000 && ++s->ab_seen%96==0) {
++        ++s->ab_injected;
++        s->ab_injected_frames+=out.frames;
++        goto queue;
++    }
+@@ -246,0 +255,30 @@
++    if (s->ab_preserve_gaps) {
++        // First qualify only planar float, 48 kHz, with a known graph clock.
++        // Static zero plane is read-only, shared by all channels.
++        static const float silence[2400]={0};
++        bool trusted=selected && s->pos && s->pos->clock.nsec &&
++            !(s->pos->clock.flags & SPA_IO_CLOCK_FLAG_FREEWHEEL) &&
++            out.format==AUDIO_FORMAT_FLOAT_PLANAR &&
++            out.speakers!=SPEAKERS_UNKNOWN;
++        bool empty=buf->n_datas>0;
++        for (size_t i=0;i<buf->n_datas;++i)
++            empty=empty && buf->datas[i].chunk &&
++                (buf->datas[i].chunk->flags & SPA_CHUNK_FLAG_EMPTY)!=0;
++        struct ab_gap_result gap=ab_gap_plan(&s->ab_gap,out.timestamp,
++            out.frames,out.samples_per_sec,s->pos?s->pos->clock.id:0,
++            trusted,empty);
++        if (gap.kind==AB_GAP_DUPLICATE_EMPTY) {
++            ++s->ab_duplicate_empty;
++            goto queue;
++        }
++        if (gap.kind==AB_GAP_RESET) ++s->ab_gap_resets;
++        if (gap.kind==AB_GAP_SILENCE) {
++            struct obs_source_audio missing=out;
++            missing.frames=gap.frames; missing.timestamp=gap.timestamp;
++            for (size_t i=0;i<MAX_AV_PLANES;++i)
++                missing.data[i]=(const uint8_t *)silence;
++            obs_source_output_audio(s->output,&missing);
++            ++s->ab_gap_events;
++            s->ab_gap_frames+=gap.frames;
++        }
++    }
+@@ -424,0 +463,5 @@
++    const char *preserve=getenv("APPBRIDGE_PW_PRESERVE_GAPS");
++    const char *inject=getenv("APPBRIDGE_PW_TEST_INJECT_LOSS");
++    pw->audio.ab_preserve_gaps=pw->audio.ab_queue_clock && preserve && !strcmp(preserve,"1");
++    pw->audio.ab_inject_loss=pw->audio.ab_queue_clock && inject && !strcmp(inject,"1") &&
++        getenv("APPBRIDGE_PW_CLOCK_TRACE");
+@@ -454,0 +498,8 @@
++        blog(LOG_INFO,"AB_PW_GAP_SUMMARY %llu %llu %llu %llu %llu %llu %u",
++            (unsigned long long)pw->audio.ab_gap_events,
++            (unsigned long long)pw->audio.ab_gap_frames,
++            (unsigned long long)pw->audio.ab_gap_resets,
++            (unsigned long long)pw->audio.ab_duplicate_empty,
++            (unsigned long long)pw->audio.ab_injected,
++            (unsigned long long)pw->audio.ab_injected_frames,
++            (unsigned)pw->audio.ab_preserve_gaps);

@@ -1,0 +1,114 @@
+[
+  {
+    "filename": "avcodec-51.dll",
+    "sha256": "e512fe71775f767285cfb3310d8f1ac042639ab3d1a02ca3675b82cfd3cbc702",
+    "size": 4426976,
+    "manifest_md5": "b66478cc0f9ec50810489a039ced642b",
+    "timestamp": "2020-06-26 05:54:54"
+  },
+  {
+    "filename": "avformat-52.dll",
+    "sha256": "b155e2bfce3adbbc45d01ec991160ab4fab7e8d33a0ab835463da860d3693867",
+    "size": 728800,
+    "manifest_md5": "c00b30289cc427caff97af5aa3d43e03",
+    "timestamp": "2020-06-26 05:56:16"
+  },
+  {
+    "filename": "avutil-49.dll",
+    "sha256": "e51523f179a8ab8101eaa3e587c5e1dfe6c19636ecfa582896833f06d2e79064",
+    "size": 79616,
+    "manifest_md5": "47c83b958951331ba409d6b80316250c",
+    "timestamp": "2020-08-05 03:30:35"
+  },
+  {
+    "filename": "bass.dll",
+    "sha256": "67766e574baa86eb8317623acc2957e8e28944bb801a8c10a0fa9d29fdb4cfd3",
+    "size": 128181,
+    "manifest_md5": "7623474a8b9bec1e3ffca813cdf93bc3",
+    "timestamp": "2020-02-07 02:05:33"
+  },
+  {
+    "filename": "bass_fx.dll",
+    "sha256": "81111a1cb6f8f362cf232e21098c563fe1409160300f2a254f2a1762e5d4db04",
+    "size": 51512,
+    "manifest_md5": "3ad3c0fd4dca001a2f9e707b74544919",
+    "timestamp": "2020-06-26 05:57:49"
+  },
+  {
+    "filename": "Microsoft.Ink.dll",
+    "sha256": "1081255de41aafd51bc8f4e4404ef02209e59625ae65fa926657df5690716c5d",
+    "size": 467712,
+    "manifest_md5": "82d4ee89f4a39c764fa6297a95ebb10e",
+    "timestamp": "2020-10-17 03:51:17"
+  },
+  {
+    "filename": "osu!.exe",
+    "sha256": "512b7f90b4d8a43e7895a029b36b4d18b34b35c0f66b4c463f8c2a9da37f37e6",
+    "size": 4541728,
+    "manifest_md5": "f9ad3034924a5ff73a0c1a8d662741fd",
+    "timestamp": "2026-11-18 08:59:40"
+  },
+  {
+    "filename": "osu!ui.dll",
+    "sha256": "22e041674931161e2c2c15241fb6c5f3125f8d57e4660ef7c0b7fb64449253c7",
+    "size": 26019104,
+    "manifest_md5": "6448b4b0a3ec3a875f850a502fd29213",
+    "timestamp": "2026-06-19 17:31:45"
+  },
+  {
+    "filename": "pthreadGC2.dll",
+    "sha256": "b18c8437663002e4a4f06c4c1b7bec71fe13e5e6bbb927c68a273de02a5c690f",
+    "size": 77400,
+    "manifest_md5": "00678eb6be3b52d562b66218c93e21a8",
+    "timestamp": "2020-06-26 06:06:51"
+  },
+  {
+    "filename": "osu!gameplay.dll",
+    "sha256": "ba3467a8db908d81a0729f78fdc5c8f1d1595d3da4e5a9a34be9a16e06da9f87",
+    "size": 31854304,
+    "manifest_md5": "4cb98d63f1b2b9dc38e10e9901ec52d8",
+    "timestamp": "2020-06-26 05:49:08"
+  },
+  {
+    "filename": "OpenTK.dll",
+    "sha256": "b415f3e061d9758316074dcbf31d6dba48cb0b89405254db94ead0e43ed88511",
+    "size": 4368096,
+    "manifest_md5": "b4d949571134fc3ec6c28f1af7a75e49",
+    "timestamp": "2020-06-26 06:03:38"
+  },
+  {
+    "filename": "d3dcompiler_47.dll",
+    "sha256": "efbdbbcd0d954f8fdc53467de5d89ad525e4e4a9cfff8a15d07c6fdb350c407f",
+    "size": 3466856,
+    "manifest_md5": "c5b362bce86bb0ad3149c4540201331d",
+    "timestamp": "2015-08-14 08:35:25"
+  },
+  {
+    "filename": "libEGL.dll",
+    "sha256": "041a631d114e45a11c43efe3b7712a10ce8052cf4b313c7f4577a5b9adb78072",
+    "size": 150240,
+    "manifest_md5": "9f7f22cef980ec272a9b73bf317500e4",
+    "timestamp": "2020-06-26 05:58:53"
+  },
+  {
+    "filename": "libGLESv2.dll",
+    "sha256": "cbfc536b80405da7b5c37c97fceaf2310daf58d78c806140367b8f513352342f",
+    "size": 3368160,
+    "manifest_md5": "a4dfddff62d1e917ebb0688cf8d96be7",
+    "timestamp": "2020-06-26 05:59:23"
+  },
+  {
+    "filename": "osu!seasonal.dll",
+    "sha256": "27decc7e0c959078325eb800b04626d6b9498b33cf118850c0e7b78dea470500",
+    "size": 3714520,
+    "manifest_md5": "d21d49248a8bc1b881ae21e6d78e62ce",
+    "timestamp": "2025-12-21 14:29:48"
+  },
+  {
+    "filename": "osu!auth.dll",
+    "sha256": "dca53d7ee1e1369a5d02063b8cc73811de6dfd2f7aca217bb1bbc1a9595150ba",
+    "size": 13383968,
+    "manifest_md5": "91a87eb1f50ff450c3a0723947175d30",
+    "timestamp": "2026-09-17 11:59:07"
+  }
+]
