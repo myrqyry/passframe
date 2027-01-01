@@ -26,6 +26,7 @@
 #include <QDBusPendingReply>
 #include "mutter_control.hpp"
 #include "reuse.hpp"
+#include "signal_strip.hpp"
 OBS_DECLARE_MODULE()
 static int managed=1;
 static QString attach_view_to(obs_source_t *current,bool reusable){
@@ -62,6 +63,8 @@ public:
         displayHealth->setObjectName("appbridge.display.health");
         displayHealth->setTextFormat(Qt::PlainText);displayHealth->setWordWrap(true);
         layout->addWidget(displayHealth);
+        signalStrip=new appbridge::play::SignalStrip(this);
+        layout->addWidget(signalStrip);
         note=new QLabel("Independent nested display in a separate window. Not an OS monitor. Select an executable below after starting the display.",this);
         note->setWordWrap(true);layout->addWidget(note);
         monitor=new QCheckBox("Monitor audio on default output",this);
@@ -280,6 +283,7 @@ private:
         runProfileCommand(ProfileMode::Validate,{"profile","run",id,"--dry-run"});
     }
     QLabel *status,*note,*attachFeedback,*displayHealth;
+    appbridge::play::SignalStrip *signalStrip;
     QComboBox *backend;
     QCheckBox *monitor,*x11;
     QPushButton *startButton,*stopButton,*attachButton;
@@ -370,26 +374,53 @@ private:
     }
     void refreshHealth(){
         if(!isVisible())return;
-        if(backend->currentIndex()!=0){displayHealth->setText("Display transport telemetry unavailable for this backend");return;}
+        if(backend->currentIndex()!=0){
+            displayHealth->setText("Display transport telemetry unavailable for this backend");
+            signalStrip->pushStatus(appbridge::play::SignalState::Unavailable);
+            return;
+        }
         appbridge::play::SourceRef scene(currentScene(),obs_source_release);
         auto *target=scene?obs_scene_from_source(scene.get()):nullptr;
         std::vector<appbridge::play::SourceRef> sources;
         if(target)obs_scene_enum_items(target,collectDisplay,&sources);
         if(sources.size()!=1 || !sources.front()){
             displayHealth->setText(sources.empty()?"No visible AppBridge display source":"Multiple visible display sources · select one for unambiguous health");
+            signalStrip->pushStatus(sources.empty()?appbridge::play::SignalState::NoSource:appbridge::play::SignalState::Ambiguous);
             return;
         }
         calldata_t data;calldata_init(&data);
         if(proc_handler_call(obs_source_get_proc_handler(sources.front().get()),"appbridge_display_health_v1",&data)){
-            auto state=QString::fromUtf8(calldata_string(&data,"state"));
+            const auto safe_sv=[](const char *s)->std::string_view{return s?std::string_view(s):std::string_view{};};
+            const auto stateSv=safe_sv(calldata_string(&data,"state"));
+            const auto fenceSv=safe_sv(calldata_string(&data,"fence"));
+            const auto audioSv=safe_sv(calldata_string(&data,"audio"));
+            const auto uuidSv=safe_sv(obs_source_get_uuid(sources.front().get()));
+            auto state=QString::fromUtf8(stateSv.data(),static_cast<qsizetype>(stateSv.size()));
             if(!state.isEmpty())state[0]=state[0].toUpper();
             auto message=QString("%1 · %2 · %3 published · %4 dropped · %5 rejected · %6 fallbacks")
-                .arg(state,QString::fromUtf8(calldata_string(&data,"fence")))
+                .arg(state,QString::fromUtf8(fenceSv.data(),static_cast<qsizetype>(fenceSv.size())))
                 .arg(calldata_int(&data,"published")).arg(calldata_int(&data,"dropped")).arg(calldata_int(&data,"rejected")).arg(calldata_int(&data,"fallbacks"));
-            const auto audio=QString::fromUtf8(calldata_string(&data,"audio"));
+            const auto audio=QString::fromUtf8(audioSv.data(),static_cast<qsizetype>(audioSv.size()));
             if(!audio.isEmpty() && audio!="not-configured")message+=" · Audio: "+audio;
             displayHealth->setText(message);
-        }else displayHealth->setText("Display health unavailable · update display module");
+            signalStrip->pushSample({
+                uuidSv,
+                calldata_int(&data,"epoch"),
+                0, // populated from steady_clock inside SignalStrip
+                appbridge::play::parse_signal_state(stateSv),
+                appbridge::play::parse_fence_kind(fenceSv),
+                appbridge::play::parse_audio_kind(audioSv),
+                calldata_int(&data,"received"),
+                calldata_int(&data,"published"),
+                calldata_int(&data,"dropped"),
+                calldata_int(&data,"rejected"),
+                calldata_int(&data,"fallbacks"),
+                calldata_int(&data,"audio_blocks")
+            });
+        }else{
+            displayHealth->setText("Display health unavailable · update display module");
+            signalStrip->pushStatus(appbridge::play::SignalState::Unavailable);
+        }
         calldata_free(&data);
     }
     void refresh(){
